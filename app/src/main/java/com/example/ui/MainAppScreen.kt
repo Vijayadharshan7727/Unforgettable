@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -78,20 +79,26 @@ fun MainAppScreen(viewModel: AppViewModel, modifier: Modifier = Modifier) {
             topBar = {
                 TopAppBar(
                     title = {
-                        Column {
-                            Text(
-                                text = "UNFORGETTABLE",
-                                style = Typography.titleLarge.copy(
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 20.sp,
-                                    color = ElectricCyan,
-                                    letterSpacing = 2.sp
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            UnforgettableLogo(logoSize = 36.dp)
+                            Column {
+                                Text(
+                                    text = "UNFORGETTABLE",
+                                    style = Typography.titleLarge.copy(
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 18.sp,
+                                        color = ElectricCyan,
+                                        letterSpacing = 2.sp
+                                    )
                                 )
-                            )
-                            Text(
-                                text = "Your Life. Tracked. Never Forgotten.",
-                                style = Typography.labelMedium.copy(color = TextMuted, fontSize = 9.sp)
-                            )
+                                Text(
+                                    text = "Your Life. Tracked. Never Forgotten.",
+                                    style = Typography.labelMedium.copy(color = TextMuted, fontSize = 9.sp)
+                                )
+                            }
                         }
                     },
                     actions = {
@@ -389,6 +396,152 @@ fun CockpitFAB(activeTab: Int, viewModel: AppViewModel) {
 }
 
 // -------------------------------------------------------------
+// DYNAMIC LUXURY LOGO COMPONENT
+// -------------------------------------------------------------
+@Composable
+fun UnforgettableLogo(
+    modifier: Modifier = Modifier,
+    logoSize: Dp = 40.dp
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "CoreLogoAnimation")
+    
+    // Smooth dual rotating orbits
+    val angle1 by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(5000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "OrbitRotationLeft"
+    )
+    val angle2 by infiniteTransition.animateFloat(
+        initialValue = 360f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(7000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "OrbitRotationRight"
+    )
+
+    // Breathing pulse core aura
+    val pulseScale by infiniteTransition.animateFloat(
+        initialValue = 0.85f,
+        targetValue = 1.15f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2200, easing = EaseInOutSine),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "HaloPulseCore"
+    )
+
+    val colorCyan = ElectricCyan
+    val colorPurple = SoftPurple
+
+    Canvas(modifier = modifier.size(logoSize)) {
+        val w = size.width
+        val h = size.height
+        val center = Offset(w / 2f, h / 2f)
+        val radius = size.minDimension / 2.3f
+
+        // 1. Core ambient halo
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(colorCyan.copy(alpha = 0.25f * pulseScale), Color.Transparent),
+                center = center,
+                radius = radius * 1.6f
+            ),
+            radius = radius * 1.6f
+        )
+
+        // 2. High-Tech dashed outer track
+        drawIntoCanvas { canvas ->
+            val paint = Paint().apply {
+                color = colorCyan.copy(alpha = 0.2f)
+                style = PaintingStyle.Stroke
+                strokeWidth = 1.5.dp.toPx()
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 12f), 0f)
+            }
+            canvas.drawCircle(center, radius, paint)
+        }
+
+        // 3. Mini inner purple dashed track
+        drawIntoCanvas { canvas ->
+            val paint = Paint().apply {
+                color = colorPurple.copy(alpha = 0.2f)
+                style = PaintingStyle.Stroke
+                strokeWidth = 1f.dp.toPx()
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 8f), 0f)
+            }
+            canvas.drawCircle(center, radius * 0.72f, paint)
+        }
+
+        // 4. Draw orbital nodes spinning
+        // Main cyan node on outer track
+        val piFloat = kotlin.math.PI.toFloat()
+        val rad1 = angle1 * (piFloat / 180f)
+        val node1X = center.x + radius * kotlin.math.cos(rad1)
+        val node1Y = center.y + radius * kotlin.math.sin(rad1)
+        drawCircle(
+            color = colorCyan,
+            radius = 3.dp.toPx(),
+            center = Offset(node1X, node1Y)
+        )
+        // Glow beacon for node 1
+        drawCircle(
+            color = colorCyan.copy(alpha = 0.4f),
+            radius = 6.dp.toPx(),
+            center = Offset(node1X, node1Y)
+        )
+
+        // Secondary purple node on inner track
+        val rad2 = angle2 * (piFloat / 180f)
+        val node2X = center.x + (radius * 0.72f) * kotlin.math.cos(rad2)
+        val node2Y = center.y + (radius * 0.72f) * kotlin.math.sin(rad2)
+        drawCircle(
+            color = colorPurple,
+            radius = 2.dp.toPx(),
+            center = Offset(node2X, node2Y)
+        )
+
+        // 5. Interconnected memory vector link (Central Infinity Loop design motif)
+        val coreSpacing = 5.dp.toPx()
+        
+        // Left loop node
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(colorCyan, colorCyan.copy(alpha = 0.1f)),
+                center = Offset(center.x - coreSpacing, center.y),
+                radius = 3.5.dp.toPx()
+            ),
+            radius = 3.5.dp.toPx(),
+            center = Offset(center.x - coreSpacing, center.y)
+        )
+
+        // Right loop node
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(colorPurple, colorPurple.copy(alpha = 0.1f)),
+                center = Offset(center.x + coreSpacing, center.y),
+                radius = 3.5.dp.toPx()
+            ),
+            radius = 3.5.dp.toPx(),
+            center = Offset(center.x + coreSpacing, center.y)
+        )
+
+        // Continuous luxury bridge vector
+        drawLine(
+            color = Color.White.copy(alpha = 0.75f),
+            start = Offset(center.x - coreSpacing, center.y),
+            end = Offset(center.x + coreSpacing, center.y),
+            strokeWidth = 1.25.dp.toPx(),
+            cap = StrokeCap.Round
+        )
+    }
+}
+
+// -------------------------------------------------------------
 // STAGGERED FADE-IN & SLIDE-UP ANIMATED WRAPPER
 // -------------------------------------------------------------
 @Composable
@@ -488,6 +641,38 @@ fun DashboardTab(viewModel: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item { Spacer(modifier = Modifier.height(8.dp)) }
+
+        // EXQUISITE CYBER-BRAND BANNER
+        item {
+            StaggeredFadeInSlideUp(delayMillis = 50) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(GlassBg.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                        .border(1.dp, GlassBorder.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    UnforgettableLogo(logoSize = 50.dp)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "SYSTEM ENGINE SECURE",
+                            style = Typography.labelMedium.copy(
+                                color = SafeGreen,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.5.sp
+                            )
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "All biometric valves and telemetry logs are active.",
+                            style = Typography.bodySmall.copy(color = TextMuted)
+                        )
+                    }
+                }
+            }
+        }
 
         // GREETING HEADER
         item {
